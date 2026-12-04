@@ -26,24 +26,24 @@ function plot(values, st, unit, step) {
   const stacks = {};
   const dots = values.map(v => {
     const b = Math.round(v / step) * step, k = (stacks[b] = (stacks[b] || 0) + 1);
-    return `<circle cx="${x(b)}" cy="${78 - k * 9}" r="3.8" fill="#f3f7ea"/>`;
+    return `<circle cx="${x(b)}" cy="${78 - k * 9}" r="3.8" fill="#2d2118"/>`;
   }).join('');
   const tickStep = (hi - lo) / step > 12 ? step * Math.ceil((hi - lo) / step / 8) : step;
   let ticks = '';
   for (let t = lo; t <= hi + 1e-9; t += tickStep)
-    ticks += `<line x1="${x(t)}" x2="${x(t)}" y1="132" y2="136" stroke="#9db8a6"/><text x="${x(t)}" y="148" text-anchor="middle">${Math.round(t * 10) / 10}</text>`;
-  const out = st.outliers.map(v => `<circle cx="${x(v)}" cy="110" r="3.5" fill="#ffe135"/>`).join('');
+    ticks += `<line x1="${x(t)}" x2="${x(t)}" y1="132" y2="136" stroke="#6d5a48"/><text x="${x(t)}" y="148" text-anchor="middle">${Math.round(t * 10) / 10}</text>`;
+  const out = st.outliers.map(v => `<circle cx="${x(v)}" cy="110" r="3.5" fill="#d9662b"/>`).join('');
   return `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dot plot and box plot of differences in ${unit}">
-    <line x1="${x(0)}" x2="${x(0)}" y1="4" y2="130" stroke="#ffe135" stroke-dasharray="3 3"/>
+    <line x1="${x(0)}" x2="${x(0)}" y1="4" y2="130" stroke="#b0592a" stroke-dasharray="3 3"/>
     ${dots}
-    <line x1="${x(st.lo)}" x2="${x(st.q1)}" y1="110" y2="110" stroke="#3cff7a"/>
-    <line x1="${x(st.q3)}" x2="${x(st.hi)}" y1="110" y2="110" stroke="#3cff7a"/>
-    <line x1="${x(st.lo)}" x2="${x(st.lo)}" y1="104" y2="116" stroke="#3cff7a"/>
-    <line x1="${x(st.hi)}" x2="${x(st.hi)}" y1="104" y2="116" stroke="#3cff7a"/>
-    <rect x="${x(st.q1)}" y="98" width="${Math.max(1, x(st.q3) - x(st.q1))}" height="24" fill="rgba(60,255,122,.18)" stroke="#3cff7a"/>
-    <line x1="${x(st.med)}" x2="${x(st.med)}" y1="98" y2="122" stroke="#ffe135" stroke-width="2.5"/>
+    <line x1="${x(st.lo)}" x2="${x(st.q1)}" y1="110" y2="110" stroke="#3f6fa6"/>
+    <line x1="${x(st.q3)}" x2="${x(st.hi)}" y1="110" y2="110" stroke="#3f6fa6"/>
+    <line x1="${x(st.lo)}" x2="${x(st.lo)}" y1="104" y2="116" stroke="#3f6fa6"/>
+    <line x1="${x(st.hi)}" x2="${x(st.hi)}" y1="104" y2="116" stroke="#3f6fa6"/>
+    <rect x="${x(st.q1)}" y="98" width="${Math.max(1, x(st.q3) - x(st.q1))}" height="24" fill="#cfe0f2" stroke="#3f6fa6"/>
+    <line x1="${x(st.med)}" x2="${x(st.med)}" y1="98" y2="122" stroke="#d9662b" stroke-width="2.5"/>
     ${out}
-    <line x1="${pad}" x2="${W - pad}" y1="132" y2="132" stroke="#9db8a6"/>${ticks}
+    <line x1="${pad}" x2="${W - pad}" y1="132" y2="132" stroke="#6d5a48"/>${ticks}
   </svg>`;
 }
 
