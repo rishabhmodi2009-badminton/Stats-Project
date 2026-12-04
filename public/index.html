@@ -48,18 +48,20 @@
     <p class="lede">Just like in the original study, two dice rolls decide your order at random, so practice or tiredness in round 2 doesn't favour one treatment.</p>
     <div class="dice">
       <div class="die-card">
-        <div class="die" id="die1">?</div>
+        <button type="button" class="die" id="die1" aria-label="Roll the order die"><span class="face" data-v="0"></span></button>
+        <p class="tap" id="tap1">Tap to roll</p>
         <p><b>Which round first?</b><br>1–3: music first · 4–6: silence first</p>
         <p class="out" id="out1"></p>
       </div>
       <div class="die-card">
-        <div class="die" id="die2">?</div>
+        <button type="button" class="die" id="die2" aria-label="Roll the packet die"><span class="face" data-v="0"></span></button>
+        <p class="tap" id="tap2">Tap to roll</p>
         <p><b>Which packet first?</b><br>1–3: Packet 1 first · 4–6: Packet 2 first</p>
         <p class="out" id="out2"></p>
       </div>
     </div>
     <div class="choices">
-      <button class="btn" id="roll">Roll both dice</button>
+      <button class="btn" id="roll">Roll both</button>
       <button class="btn" id="toRound" hidden>Go to round 1</button>
     </div>
   </section>

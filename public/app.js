@@ -22,23 +22,50 @@ document.querySelectorAll('[data-consent]').forEach(b => b.addEventListener('cli
   show('setup');
 }));
 
-function spin(el, final) {
+const PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+function setFace(die, v) {
+  const face = die.querySelector('.face');
+  face.dataset.v = v;
+  face.innerHTML = PIPS[v].map(p => `<i style="grid-area:${Math.ceil(p / 3)}/${((p - 1) % 3) + 1}"></i>`).join('');
+}
+
+// Faces flick fast then slow down, like a die losing speed, while CSS tumbles it across the card
+function tumble(die, final) {
+  die.disabled = true;
+  die.classList.add('rolling');
   return new Promise(res => {
-    let n = 0;
-    const t = setInterval(() => {
-      el.textContent = n < 10 ? Math.ceil(Math.random() * 6) : final;
-      if (n++ >= 10) { clearInterval(t); el.classList.add('landed'); res(); }
-    }, 70);
+    const gaps = [40, 45, 50, 60, 70, 85, 100, 120, 150, 190];
+    let last = 0;
+    const tick = i => {
+      if (i === gaps.length) {
+        setFace(die, final);
+        die.classList.remove('rolling');
+        die.classList.add('landed');
+        return res();
+      }
+      let v; do v = Math.ceil(Math.random() * 6); while (v === last);
+      setFace(die, (last = v));
+      setTimeout(() => tick(i + 1), gaps[i]);
+    };
+    tick(0);
   });
 }
 
-$('roll').addEventListener('click', async () => {
-  $('roll').disabled = true;
-  const a = roll(), b = roll();
-  await Promise.all([spin($('die1'), a), spin($('die2'), b)]);
-  const musicFirst = a <= 3, packetFirst = b <= 3 ? 1 : 2;
-  $('out1').textContent = musicFirst ? 'Music first' : 'Silence first';
-  $('out2').textContent = `Packet ${packetFirst} first`;
+const rolled = {};
+async function rollDie(n) {
+  if (rolled[n]) return;
+  rolled[n] = roll();
+  $('tap' + n).textContent = 'Rolling…';
+  await tumble($('die' + n), rolled[n]);
+  $('tap' + n).textContent = `Rolled a ${rolled[n]}`;
+  if (n === 1) $('out1').textContent = rolled[1] <= 3 ? 'Music first' : 'Silence first';
+  else $('out2').textContent = `Packet ${rolled[2] <= 3 ? 1 : 2} first`;
+  if (rolled[1] && rolled[2] && $('out1').textContent && $('out2').textContent) ready();
+  else if (!$('roll').disabled) $('roll').textContent = 'Roll the other one';
+}
+
+function ready() {
+  const musicFirst = rolled[1] <= 3, packetFirst = rolled[2] <= 3 ? 1 : 2;
   state.first = musicFirst ? 'music' : 'none';
   state.packet = packetFirst;
   state.rounds = [
@@ -47,7 +74,16 @@ $('roll').addEventListener('click', async () => {
   ];
   $('roll').hidden = true;
   $('toRound').hidden = false;
+}
+
+$('die1').addEventListener('click', () => rollDie(1));
+$('die2').addEventListener('click', () => rollDie(2));
+$('roll').addEventListener('click', () => {
+  $('roll').disabled = true;
+  rollDie(1);
+  setTimeout(() => rollDie(2), 120);
 });
+[1, 2].forEach(n => setFace($('die' + n), n === 1 ? 3 : 5));
 
 $('toRound').addEventListener('click', () => startRound(0));
 
